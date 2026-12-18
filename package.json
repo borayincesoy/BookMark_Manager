@@ -1,0 +1,26 @@
+{
+  "name": "shelfmark",
+  "version": "1.0.0",
+  "description": "A small bookmark manager that runs on your computer. Import browser bookmarks, sort them into collections and tags, find duplicate links, and export backups.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo",
+    "dev": "node --watch server.js",
+    "seed:demo": "node scripts/seed-demo.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "bookmarks",
+    "bookmark manager",
+    "chrome",
+    "firefox",
+    "productivity",
+    "local"
+  ]
+}

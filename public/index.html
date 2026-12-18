@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Shelfmark is a small bookmark manager for your computer. Import browser bookmarks, sort them into collections and tags, find duplicate links, and export backups.">
+  <meta name="theme-color" content="#121314">
+  <title>Shelfmark</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-scrim" id="sidebar-scrim" data-action="close-sidebar"></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Library navigation">
+      <a class="brand" href="/" aria-label="Shelfmark home" data-action="navigate" data-view="all">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34">
+            <rect width="32" height="32" rx="7" fill="#2c46d4"/>
+            <path d="M9.5 6.5h13v19l-6.5-4.2-6.5 4.2v-19Z" fill="#ffffff"/>
+            <path d="M12.5 11.5h7" stroke="#2c46d4" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Shelfmark</span>
+          <span class="brand-tag">Bookmark library</span>
+        </span>
+      </a>
+
+      <button type="button" class="sidebar-add" data-action="new-bookmark">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New bookmark
+      </button>
+
+      <nav class="nav-group" aria-label="Library views">
+        <p class="nav-label">Library</p>
+        <button type="button" class="nav-item" data-action="navigate" data-view="all" data-nav="all">
+          <span class="nav-icon" data-icon="bookmark"></span>
+          <span class="nav-text">All bookmarks</span>
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+        <button type="button" class="nav-item" data-action="navigate" data-view="favorites" data-nav="favorites">
+          <span class="nav-icon" data-icon="star"></span>
+          <span class="nav-text">Favorites</span>
+          <span class="nav-count" id="count-favorites">0</span>
+        </button>
+        <button type="button" class="nav-item" data-action="navigate" data-view="collections" data-nav="collections">
+          <span class="nav-icon" data-icon="folder"></span>
+          <span class="nav-text">Collections</span>
+          <span class="nav-count" id="count-collections">0</span>
+        </button>
+        <button type="button" class="nav-item" data-action="navigate" data-view="duplicates" data-nav="duplicates">
+          <span class="nav-icon" data-icon="copy"></span>
+          <span class="nav-text">Duplicates</span>
+          <span class="nav-count" id="count-duplicates">0</span>
+        </button>
+        <button type="button" class="nav-item" data-action="navigate" data-view="trash" data-nav="trash">
+          <span class="nav-icon" data-icon="trash"></span>
+          <span class="nav-text">Trash</span>
+          <span class="nav-count" id="count-trash">0</span>
+        </button>
+      </nav>
+
+      <nav class="nav-group" aria-label="Collections">
+        <p class="nav-label">Collections</p>
+        <div id="collection-nav" class="nav-list"></div>
+      </nav>
+
+      <nav class="nav-group" aria-label="Tags">
+        <p class="nav-label">Tags</p>
+        <div id="tag-nav" class="tag-cloud"></div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="local-note">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <div>
+            <strong>Local-first</strong>
+            <span>Your library stays in this folder. No account needed.</span>
+          </div>
+        </div>
+        <button type="button" class="reset-button" data-action="reset-library">
+          <span data-icon="trash"></span>
+          Reset library
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn mobile-only" data-action="open-sidebar" aria-label="Open navigation">
+          <span data-icon="menu"></span>
+        </button>
+
+        <label class="searchbox" for="search-input">
+          <span class="search-icon" data-icon="search"></span>
+          <input id="search-input" type="search" placeholder="Search bookmarks, tags, notes…" autocomplete="off" spellcheck="false" aria-label="Search bookmarks">
+          <kbd>/</kbd>
+        </label>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-ghost" data-action="open-import" aria-label="Import bookmarks" title="Import bookmarks">
+            <span data-icon="upload"></span>
+            <span class="btn-label">Import</span>
+          </button>
+
+          <div class="menu-wrap">
+            <button type="button" class="btn btn-ghost" id="export-toggle" data-action="toggle-export" aria-haspopup="true" aria-expanded="false" aria-label="Export bookmarks" title="Export bookmarks">
+              <span data-icon="download"></span>
+              <span class="btn-label">Export</span>
+            </button>
+            <div class="dropdown" id="export-menu" hidden>
+              <button type="button" class="drop-item" data-action="export" data-format="html">
+                <span class="drop-icon" data-icon="bookmark"></span>
+                <span><strong class="drop-title">Browser bookmarks</strong><span class="drop-sub">HTML file · Chrome, Firefox &amp; more</span></span>
+              </button>
+              <button type="button" class="drop-item" data-action="export" data-format="json">
+                <span class="drop-icon" data-icon="download"></span>
+                <span><strong class="drop-title">Shelfmark backup</strong><span class="drop-sub">JSON file · keeps notes, tags &amp; favorites</span></span>
+              </button>
+              <button type="button" class="drop-item" data-action="export" data-format="csv">
+                <span class="drop-icon" data-icon="list"></span>
+                <span><strong class="drop-title">Spreadsheet</strong><span class="drop-sub">CSV file · open in Excel or Sheets</span></span>
+              </button>
+              <p class="drop-note" id="export-note">Exports active bookmarks. Open a collection to export just that folder.</p>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary" data-action="new-bookmark">
+            <span data-icon="plus"></span>
+            <span>New bookmark</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="page-head" id="page-head" aria-live="polite"></section>
+        <section class="stats-grid" id="stats-row" aria-label="Library overview"></section>
+        <section class="toolbar" id="view-toolbar" aria-label="View controls"></section>
+        <section class="view-root" id="view-root" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Add / edit bookmark -->
+  <dialog id="bookmark-dialog" class="modal" aria-labelledby="bookmark-dialog-title">
+    <form id="bookmark-form" class="modal-card" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Bookmark</p>
+          <h2 id="bookmark-dialog-title">Add a bookmark</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Close">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <label class="field">
+          <span>URL <em>Required</em></span>
+          <input name="url" type="text" inputmode="url" placeholder="https://example.com/article" autocomplete="url" spellcheck="false" required>
+          <small class="field-error" id="url-error" hidden></small>
+        </label>
+        <label class="field">
+          <span>Title</span>
+          <input name="title" type="text" maxlength="300" placeholder="Leave empty to use the site name" autocomplete="off">
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Collection</span>
+            <input name="collection" type="text" maxlength="160" list="collection-options" placeholder="Unsorted" autocomplete="off">
+            <datalist id="collection-options"></datalist>
+          </label>
+          <label class="field">
+            <span>Tags</span>
+            <input name="tags" type="text" placeholder="design, reading" autocomplete="off">
+          </label>
+        </div>
+        <label class="field">
+          <span>Notes</span>
+          <textarea name="description" rows="3" maxlength="2000" placeholder="Why is this link worth keeping?"></textarea>
+        </label>
+        <label class="check-field">
+          <input type="checkbox" name="favorite">
+          <span>Mark as favorite</span>
+        </label>
+        <p class="form-error" id="bookmark-form-error" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost-dark" data-action="close-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="bookmark-submit">Add bookmark</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Import -->
+  <dialog id="import-dialog" class="modal" aria-labelledby="import-dialog-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Bring your links</p>
+          <h2 id="import-dialog-title">Import bookmarks</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Close">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="modal-body" id="import-body">
+        <div id="import-setup" class="import-setup">
+          <label class="dropzone" id="dropzone" for="import-file">
+            <span class="drop-icon" data-icon="upload"></span>
+            <strong>Drop a browser export here</strong>
+            <span>or <u>choose a file</u> · HTML or JSON</span>
+            <input id="import-file" type="file" accept=".html,.htm,.json,text/html,application/json" hidden>
+          </label>
+
+          <div class="file-chip" id="file-chip" hidden>
+            <span class="file-chip-icon" data-icon="bookmark"></span>
+            <span class="file-meta"><strong id="file-name"></strong><span id="file-size"></span></span>
+            <button type="button" class="icon-btn" data-action="clear-import-file" aria-label="Remove selected file">
+              <span data-icon="close"></span>
+            </button>
+          </div>
+
+          <fieldset class="mode-group">
+            <legend>When a link already exists</legend>
+            <label class="mode-card">
+              <input type="radio" name="import-mode" value="merge" checked>
+              <span>
+                <strong>Merge &amp; refresh</strong>
+                <small>Add new links. Update the title and collection of existing ones. Keep your tags, notes and favorites.</small>
+              </span>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="import-mode" value="skip">
+              <span>
+                <strong>Skip existing</strong>
+                <small>Only add links that are not in your library yet. Leave existing bookmarks exactly as they are.</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <p class="hint">Works with HTML exports from Chrome, Edge, Brave and Firefox, plus JSON backups. Folder names become collections. Tracking parameters and “www.” are ignored when matching links.</p>
+          <p class="form-error" id="import-error" hidden></p>
+        </div>
+
+        <div id="import-progress" class="import-progress" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <strong>Reading your bookmarks…</strong>
+          <span>Matching links and organizing folders.</span>
+        </div>
+
+        <div id="import-report" class="import-report" hidden></div>
+      </div>
+
+      <div class="modal-foot" id="import-foot">
+        <button type="button" class="btn btn-ghost-dark" data-action="close-dialog">Cancel</button>
+        <button type="button" class="btn btn-primary" id="import-submit" disabled>Import bookmarks</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Rename collection -->
+  <dialog id="collection-dialog" class="modal modal-sm" aria-labelledby="collection-dialog-title">
+    <form id="collection-form" class="modal-card" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Collection</p>
+          <h2 id="collection-dialog-title">Rename collection</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Close">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="from">
+        <label class="field">
+          <span>Collection name</span>
+          <input name="to" type="text" maxlength="160" placeholder="e.g. Engineering / APIs" autocomplete="off" required>
+        </label>
+        <p class="hint">Use “/” to nest a collection, for example “Reading / Design”. Bookmarks keep their tags, notes and favorites.</p>
+        <p class="form-error" id="collection-form-error" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost-dark" data-action="close-dialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save name</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog id="confirm-dialog" class="modal modal-sm" aria-labelledby="confirm-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="confirm-eyebrow">Please confirm</p>
+          <h2 id="confirm-title">Are you sure?</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-dialog" aria-label="Close">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirm-message"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost-dark" data-action="close-dialog">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

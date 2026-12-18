@@ -1,0 +1,25 @@
+# Dependencies (none at runtime, ignored for future tooling)
+node_modules/
+
+# Local library data and browser exports
+data/*.json
+data/*.tmp
+
+# Environment and logs
+.env
+.env.*
+*.log
+npm-debug.log*
+
+# Test and coverage output
+coverage/
+.nyc_output/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local browser/test scratch folders
+.tmp-*/
